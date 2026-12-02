@@ -3,13 +3,7 @@
 @emailUji = rakasya.f1d02310022@unram.ac.id
 @passwordUji = tugas9pwl123
 
-# Salin nilai data.token dari hasil request 2 (POST /auth/login) ke sini
-@token = tempel-token-hasil-login-di-sini
-
-# ==========================================================
-# 5 REQUEST WAJIB TUGAS 9
-# ==========================================================
-
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk2MjI1MTg5LCJleHAiOjE3OTYyMjUxOTR9.YmtD_WMiCnOSQug-quurZ4KTmt7vvNiDBHkjMtJvgT0
 ### 1. [201] Register akun uji
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
