@@ -39,14 +39,15 @@ Menu navigasi menggunakan `RouterLink`, sehingga perpindahan halaman tidak memua
 
 ## Pengujian
 
-- Beranda, Daftar Film, dan Tentang dapat dibuka melalui menu tanpa reload.
-- Setiap kartu pada `/film` memiliki tautan menuju detail film.
-- `/film/1` menampilkan detail Iron Man.
-- `/film/999` menampilkan pesan film tidak ditemukan dan tautan kembali ke daftar.
-- `/asal-asalan` menampilkan halaman 404.
-- `npm run build` berhasil dijalankan.
+Hasil pengujian tampilan dan navigasi halaman disimpan pada folder `screenshot/`:
 
-Screenshot pengujian disimpan pada folder `screenshot/`.
+| Halaman | Rute | Deskripsi | Screenshot |
+| --- | --- | --- | --- |
+| Beranda | `/` | Menu `Beranda` aktif tanpa reload, menampilkan judul *The Marvel Cinematic Universe*, deskripsi singkat, tombol `Lihat Daftar Film →`, dan kartu logo `M` (*Multiverse of Films*). | ![Halaman Beranda](screenshot/home.png) |
+| Daftar Film | `/film` | Menu `Daftar Film` aktif, menampilkan jumlah koleksi (`6 film MCU pilihan`) dan kartu film (`#01 Iron Man`, `#02 The Avengers`, `#03 Guardians of the Galaxy`, dan seterusnya) lengkap dengan tahun, genre, fase, rating, serta tautan `DETAIL →`. | ![Halaman Daftar Film](screenshot/film.png) |
+| Detail Film | `/film/1` | Menampilkan detail film `#1 Iron Man` beserta informasi judul, tahun rilis (`2008`), genre, rating, dan tautan `← Kembali ke daftar film`. | ![Halaman Detail Film](screenshot/detail-film.png) |
+| Tentang | `/tentang` | Menu `Tentang` aktif, menampilkan penjelasan singkat proyek serta identitas pembuat (Nama, NIM, dan tema data Film Marvel Cinematic Universe). | ![Halaman Tentang](screenshot/tentang.png) |
+| Halaman 404 | `/:pathMatch(.*)*` | Menampilkan pesan `ERROR 404 - HALAMAN TIDAK DITEMUKAN` untuk alamat rute yang tidak tersedia beserta tombol `Kembali ke beranda`. | ![Halaman 404](screenshot/404.png) |
 
 ## Deklarasi Penggunaan AI
 
