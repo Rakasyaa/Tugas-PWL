@@ -135,16 +135,26 @@ T9-AUTENTIKASI/
 
 ## Pengujian
 
-> **Catatan:** Simpan screenshot hasil pengujian ke folder `screenshot/` dengan nama file di bawah ini (pastikan nama/NIM terlihat pada email akun uji atau request).
+### Request 3 dan Request 4 (Berdampingan)
 
-1. **Tabel `users` di phpMyAdmin** — Menunjukkan kolom `passwordHash` menyimpan hash bcrypt (`$2b$10$...`), bukan password asli.
-   ![Tabel users di phpMyAdmin](screenshot/01-phpmyadmin-users.png)
-2. **Request 3 (Publik tanpa token) dan Request 4 (Wajib login tanpa token) berdampingan** — `GET /buku` tetap berhasil (`200`), sedangkan `POST /buku` tanpa token ditolak (`401 TOKEN_DIPERLUKAN`).
-   ![Perbandingan endpoint publik dan wajib login tanpa token](screenshot/02-publik-vs-wajib-login.png)
-3. **Request 5 (Wajib login dengan token valid)** — `POST /buku` dengan header `Authorization: Bearer {{token}}` berhasil menambahkan data buku (`201 Created`).
-   ![POST buku dengan token valid](screenshot/03-post-buku-dengan-token.png)
-4. **File `requests.http` di VS Code** — Menampilkan variabel `@token` dan urutan request pengujian di REST Client.
-   ![requests.http di VS Code](screenshot/04-requests-http.png)
+| Request 3 — `GET /buku` (Publik, Tanpa Token) | Request 4 — Wajib Login Tanpa Token |
+| --- | --- |
+| ![Request 3 GET buku tanpa token](screenshot/%5B200%5D%20GET%20buku%20tanpa%20token.png) | ![Request 4 Interaksi tanpa token](screenshot/%5B401%5D%20Interaksi%20tanpa%20token.png) |
+| `[200] GET buku tanpa token.png` — Request 3 mengembalikan `200 OK` tanpa token; panel kiri menampilkan `requests.http` di VS Code. | `[401] Interaksi tanpa token.png` — Request wajib login tanpa token ditolak `401 TOKEN_DIPERLUKAN`. |
+
+### Screenshot Pengujian Lainnya
+
+| Nama File & Deskripsi | Screenshot |
+| --- | --- |
+| `user-phpMyAdmin.png` — Tabel `users` di phpMyAdmin menampilkan `passwordHash` berupa hash bcrypt (`$2b$10$...`). | ![Tabel users di phpMyAdmin](screenshot/user-phpMyAdmin.png) |
+| `[201] Register akun uji.png` — `POST /auth/register` berhasil membuat akun uji (`201 Created`). | ![Register akun uji](screenshot/%5B201%5D%20Register%20akun%20uji.png) |
+| `[200] Login akun.png` — `POST /auth/login` berhasil mengembalikan token JWT (`200 OK`). | ![Login akun](screenshot/%5B200%5D%20Login%20akun.png) |
+| `[201] POST buku dengan token valid.png` — Request 5: `POST /buku` dengan `Authorization: Bearer {{token}}` berhasil (`201 Created`). | ![POST buku dengan token valid](screenshot/%5B201%5D%20POST%20buku%20dengan%20token%20valid.png) |
+| `[409] Register email duplikat.png` — `POST /auth/register` dengan email terdaftar ditolak (`409 EMAIL_DUPLIKAT`). | ![Register email duplikat](screenshot/%5B409%5D%20Register%20email%20duplikat.png) |
+| `[422] Register tidak valid.png` — `POST /auth/register` dengan input tidak valid ditolak (`422 VALIDATION_ERROR`). | ![Register tidak valid](screenshot/%5B422%5D%20Register%20tidak%20valid.png) |
+| `[401] Login gagal.png` — `POST /auth/login` gagal dengan respons seragam (`401 LOGIN_GAGAL`). | ![Login gagal](screenshot/%5B401%5D%20Login%20gagal.png) |
+| `[200] GET (publik).png` — `GET /buku/1` tanpa token tetap dapat diakses (`200 OK`). | ![GET publik](screenshot/%5B200%5D%20GET%20%28publik%29.png) |
+| `[401] PUT (wajib login).png` — `PUT /buku/1` tanpa token ditolak (`401 TOKEN_DIPERLUKAN`). | ![PUT wajib login](screenshot/%5B401%5D%20PUT%20%28wajib%20login%29.png) |
 
 ## Dua Percobaan
 
@@ -152,16 +162,16 @@ T9-AUTENTIKASI/
 
 - **Langkah:** Login menggunakan akun uji untuk memperoleh token JWT valid, lalu ubah bagian payload (tengah) dengan Base64URL manual (misalnya mengubah `id` menjadi `999`) tanpa mengetahui `JWT_SECRET`, kemudian kirim ke `GET /auth/saya`.
 - **Hasil:** Server menolak dengan status `401 Unauthorized` dan respons `{ "error": { "pesan": "Token tidak valid atau expired", "kode": "TOKEN_TIDAK_VALID" } }`.
-- **Screenshot:**
-  ![Percobaan 1 - Token dipalsukan](screenshot/05-percobaan-1-token-palsu.png)
+- **Screenshot (`Percobaan 1 - [401] Token dipalsukan.png`):**
+  ![Percobaan 1 - Token dipalsukan](screenshot/Percobaan%201%20-%20%5B401%5D%20Token%20dipalsukan.png)
 - **Penjelasan:** Header dan payload JWT hanyalah JSON yang di-encode dengan Base64URL (bukan dienkripsi), sehingga siapa pun bisa membaca dan mengubah isinya. Namun, bagian signature dihitung menggunakan HMAC-SHA256 dari `header.payload` dan `JWT_SECRET` milik server. Saat payload diubah tanpa menandatangani ulang memakai secret asli, hasil perhitungan ulang signature di `jwt.verify()` tidak cocok sehingga token langsung ditolak.
 
 ### Percobaan 2 — Token Expired
 
 - **Langkah:** Ubah sementara opsi `expiresIn` di `src/services/auth.service.js` dari `'2h'` menjadi `'5s'`, jalankan ulang server, lakukan `POST /auth/login`, tunggu lebih dari 6 detik, lalu kirim token tersebut ke `GET /auth/saya`. Setelah selesai, kembalikan `expiresIn` ke `'2h'`.
 - **Hasil:** Server menolak dengan status `401 Unauthorized` dan respons `{ "error": { "pesan": "Token tidak valid atau expired", "kode": "TOKEN_TIDAK_VALID" } }`.
-- **Screenshot:**
-  ![Percobaan 2 - Token expired](screenshot/06-percobaan-2-token-expired.png)
+- **Screenshot (`Percobaan 2 - [401] Token expired.png`):**
+  ![Percobaan 2 - Token expired](screenshot/Percobaan%202%20-%20%5B401%5D%20Token%20expired.png)
 - **Penjelasan:** Saat `jwt.sign()` membuat token dengan opsi `expiresIn`, library otomatis menyisipkan claim `iat` (waktu dibuat) dan `exp` (batas waktu berlaku dalam Unix timestamp) ke dalam payload yang ikut dilindungi oleh signature. Ketika request masuk, `jwt.verify()` cukup membandingkan nilai `exp` di dalam token dengan waktu server saat ini tanpa perlu menyimpan catatan token di database atau memori server. Jika waktu sekarang sudah melewati `exp`, `jwt.verify()` melempar `TokenExpiredError` yang ditangkap middleware `butuhLogin` menjadi `401 TOKEN_TIDAK_VALID`.
 
 ## Deklarasi Penggunaan AI
