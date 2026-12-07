@@ -1,0 +1,112 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum StatusWatchlist {
+  INGIN_TONTON
+  SEDANG_TONTON
+  SUDAH_TONTON
+}
+
+// 1. Tabel pengguna dengan 2 role (ADMIN & MEMBER)
+model User {
+  id           Int      @id @default(autoincrement())
+  nama         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(100)
+  passwordHash String   @map("password_hash") @db.VarChar(100)
+  role         Role     @default(MEMBER)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  ulasan    Ulasan[]
+  watchlist Watchlist[]
+
+  @@map("users")
+}
+
+// 2. Tabel utama film beserta poster dan ringkasan rating
+model Film {
+  id           Int      @id @default(autoincrement())
+  kodeFilm     String   @unique @map("kode_film") @db.VarChar(20)
+  judul        String   @db.VarChar(150)
+  tahun        Int
+  fase         String   @db.VarChar(50)
+  sutradara    String   @db.VarChar(100)
+  durasiMenit  Int      @map("durasi_menit")
+  sinopsis     String   @db.Text
+  posterUrl    String   @map("poster_url") @db.VarChar(255)
+  ratingRata   Decimal  @default(0.0) @map("rating_rata") @db.Decimal(3, 1)
+  jumlahUlasan Int      @default(0) @map("jumlah_ulasan")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  genres    FilmGenre[]
+  ulasan    Ulasan[]
+  watchlist Watchlist[]
+
+  @@map("films")
+}
+
+// 3. Tabel master genre
+model Genre {
+  id        Int    @id @default(autoincrement())
+  nama      String @unique @db.VarChar(60)
+  deskripsi String @default("") @db.VarChar(255)
+
+  films FilmGenre[]
+
+  @@map("genres")
+}
+
+// 4. Tabel penghubung Many-to-Many (films <-> genres)
+model FilmGenre {
+  filmId  Int @map("film_id")
+  genreId Int @map("genre_id")
+
+  film  Film  @relation(fields: [filmId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([filmId, genreId])
+  @@map("film_genres")
+}
+
+// 5. Tabel ulasan film (terlibat dalam transaksi bersama tabel films)
+model Ulasan {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  filmId    Int      @map("film_id")
+  rating    Int
+  komentar  String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  film Film @relation(fields: [filmId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, filmId])
+  @@map("ulasan")
+}
+
+// 6. Tabel watchlist pribadi per pengguna
+model Watchlist {
+  id        Int             @id @default(autoincrement())
+  userId    Int             @map("user_id")
+  filmId    Int             @map("film_id")
+  status    StatusWatchlist @default(INGIN_TONTON)
+  catatan   String          @default("") @db.VarChar(255)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  film Film @relation(fields: [filmId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, filmId])
+  @@map("watchlist")
+}

@@ -1,0 +1,69 @@
+### Cek status API
+GET http://localhost:3000/
+
+### Daftar poster lokal yang tersedia
+GET http://localhost:3000/api/posters
+
+### Daftar semua film (publik)
+GET http://localhost:3000/api/film
+
+### Filter film berdasarkan fase dan pencarian
+GET http://localhost:3000/api/film?fase=Phase%20Three&q=Avengers
+
+### Detail film #1 (beserta genre dan ulasan)
+GET http://localhost:3000/api/film/1
+
+### Daftar semua genre
+GET http://localhost:3000/api/genre
+
+### Login ADMIN
+# @name loginAdmin
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@mcufilm.test",
+  "password": "Admin123!"
+}
+
+### Login MEMBER
+# @name loginMember
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rakasya@mcufilm.test",
+  "password": "Member123!"
+}
+
+### Tambah ulasan (TRANSAKSI: simpan ulasan + update rating_rata di tabel films)
+POST http://localhost:3000/api/ulasan
+Authorization: Bearer {{loginMember.response.body.token}}
+Content-Type: application/json
+
+{
+  "filmId": 4,
+  "rating": 9,
+  "komentar": "Soundtrack tahun 80-an dan kekompakan tim Guardians sangat seru!"
+}
+
+### Lihat watchlist pribadi
+GET http://localhost:3000/api/watchlist
+Authorization: Bearer {{loginMember.response.body.token}}
+
+### Tambah film baru (KHUSUS ADMIN - jika pakai token MEMBER akan ditolak 403)
+POST http://localhost:3000/api/film
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "kodeFilm": "MCU-11",
+  "judul": "Ant-Man",
+  "tahun": 2015,
+  "fase": "Phase Two",
+  "sutradara": "Peyton Reed",
+  "durasiMenit": 117,
+  "sinopsis": "Scott Lang dibantu Dr. Hank Pym untuk mengenakan kostum Ant-Man yang bisa menyusutkan tubuhnya namun melipatgandakan kekuatannya.",
+  "posterUrl": "/posters/iron-man.jpg",
+  "genreIds": [1, 2, 4]
+}

@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment variables (JANGAN upload kunci atau password asli ke GitHub)
+.env
+.env.local
+.env.*.local
+
+# Build & generated outputs
+dist/
+backend/generated/
+coverage/
+playwright-report/
+test-results/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
